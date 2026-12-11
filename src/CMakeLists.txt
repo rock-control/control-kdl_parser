@@ -1,23 +1,12 @@
-rock_find_cmake(Boost REQUIRED COMPONENTS thread system)
+rock_find_cmake(Boost REQUIRED COMPONENTS thread)
 
-pkg_check_modules(SDFORMAT QUIET sdformat)
-pkg_check_modules(SDFORMAT9 QUIET sdformat9)
-pkg_check_modules(SDFORMAT12 QUIET sdformat12)
-pkg_check_modules(SDFORMAT14 QUIET sdformat14)
-pkg_check_modules(SDFORMAT15 QUIET sdformat15)
-
-if(${SDFORMAT_FOUND})
-  set(SDFORMAT_PKGCONFIG_NAME "sdformat")
-elseif(${SDFORMAT9_FOUND})
-  set(SDFORMAT_PKGCONFIG_NAME "sdformat9")
-elseif(${SDFORMAT12_FOUND})
-  set(SDFORMAT_PKGCONFIG_NAME "sdformat12")
-elseif(${SDFORMAT14_FOUND})
-  set(SDFORMAT_PKGCONFIG_NAME "sdformat14")
-elseif(${SDFORMAT15_FOUND})
-  set(SDFORMAT_PKGCONFIG_NAME "sdformat15")
-else()
-  message(SEND_ERROR "Could not find sdformat, sdformat9 or sdformat12 with pkg-config")
+# Uses the first module found, in this order. The module is unversioned up to SDFormat 6
+# and again from SDFormat 16 on.
+pkg_search_module(SDFORMAT REQUIRED sdformat sdformat9 sdformat12 sdformat14 sdformat15)
+# SDFORMAT_MODULE_NAME needs CMake >= 3.16. Distributions with older CMake (Ubuntu 18.04,
+# Debian buster) only ship SDFormat <= 6, whose module is the unversioned "sdformat".
+if(NOT SDFORMAT_MODULE_NAME)
+  set(SDFORMAT_MODULE_NAME sdformat)
 endif()
 
 rock_library(kdl_parser SOURCES kdl_parser.cpp RobotModelFormat.cpp sdf.cpp
@@ -29,5 +18,5 @@ rock_library(kdl_parser SOURCES kdl_parser.cpp RobotModelFormat.cpp sdf.cpp
 			  tinyxml
                           urdfdom_headers 
 			  urdfdom
-                          ${SDFORMAT_PKGCONFIG_NAME}
+                          ${SDFORMAT_MODULE_NAME}
 )
